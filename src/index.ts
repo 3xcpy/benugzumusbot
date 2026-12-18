@@ -11,12 +11,10 @@ const app = new App({
 (async () => {
 	app.event('member_joined_channel', async ({event, say}) => {
 		if (event.channel === process.env.CHANNEL_ID) {
-			await say(`<@${event.user}>`)
+			await say(`<@${event.user}>, welcome! If you are not a bum, please leave this channel immediately`)
 		}
 	});
-	// This will match any message that contains 👋
 	app.message(/bum/i, async ({ message, say }) => {
-	// Handle only newly posted messages here
 	if (
 		message.subtype === undefined ||
 		message.subtype === 'bot_message' ||
@@ -25,6 +23,12 @@ const app = new App({
 	) {
 		await say(`There's no shame in being a bum, <@${message.user}>`);
 	}
+	});
+	app.command("/bumroll", async ({ command, ack, respond }) => {
+		await ack();
+
+		let num = Math.floor(Math.random() * 6) + 1
+		await respond(`You roll a die to decide your bum score. It lands on ${num}`);
 	});
 	await app.start(process.env.PORT || 3000);
 	app.logger.info('Slack bot running');
